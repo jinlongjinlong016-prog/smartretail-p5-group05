@@ -114,6 +114,10 @@ bool loadProducts(string dataDir, vector<Product>& products) {
             cerr << "Warning: products.csv line " << lineNo << ": wrong column count" << endl;
             continue;
         }
+        if (fields[0] == "") {
+            cerr << "Warning: products.csv line " << lineNo << ": empty id" << endl;
+            continue;
+        }
         if (!isDigits(fields[4])) {
             cerr << "Warning: products.csv line " << lineNo << ": invalid price" << endl;
             continue;

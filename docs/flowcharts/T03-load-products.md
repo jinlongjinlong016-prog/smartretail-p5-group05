@@ -29,6 +29,10 @@ FUNCTION loadProducts(dataDir, products)
             PRINT to cerr "Warning: line " + lineNo + ": wrong column count"
             CONTINUE
         END IF
+        IF fields[0] == "" THEN                // product_id must not be empty
+            PRINT to cerr "Warning: line " + lineNo + ": empty id"
+            CONTINUE
+        END IF
         IF NOT isDigits(fields[4]) THEN        // empty, negative or non-numeric price
             PRINT to cerr "Warning: line " + lineNo + ": invalid price"
             CONTINUE
@@ -85,4 +89,4 @@ FUNCTION indexOfId(products, id)           // linear search, -1 if not found
 | `bin/p5 data/edge/dirty P001` | line 3: invalid price (P002, empty); line 4: invalid price (P003, −5) | 1 |
 | `bin/p5 data/edge/empty P001` | none; `findProduct` then reports P001 not found | 0 |
 
-Assumptions: a price of 0 is accepted (the brief only forbids negative prices); an empty line in the middle of the file counts as a wrong column count and gets a warning.
+Assumptions: a line with an empty `product_id` is skipped with the warning `empty id` (none of the course data sets has one; tested with a hand-made file); a price of 0 is accepted (the brief only forbids negative prices); an empty line in the middle of the file counts as a wrong column count and gets a warning.
