@@ -59,7 +59,7 @@ bin/p5 data/full P001 S001 3 --brand Nike
 | T01 | Repo skeleton + README | `.gitignore`, PR template, `README.md` | Jin Long | Tố Châu | not needed | #1 |
 | T02 | Struct + đọc rating | `struct Product`, `struct StockItem`, `toTenths()` | Tố Châu | Quang Linh | yes | #2 |
 | T03 | Đọc products.csv | `loadProducts()`, `splitLine()`, `isDigits()`, `indexOfId()` | Jin Long | Tố Châu | yes | #3 |
-| T04 | Đọc inventory.csv + tra tồn kho | `loadInventory()`, `stockOf()` | Quang Linh | Jin Long | yes | |
+| T04 | Đọc inventory.csv + tra tồn kho | `loadInventory()`, `stockOf()` | Quang Linh | Jin Long | yes | #5 |
 | T05 | Tìm sản phẩm (đệ quy) | `sortProductsById()`, `findProduct()` – binary search | Quang Linh | Jin Long | yes | |
 | T06 | Điểm tương tự (hàm lõi) | `similarity()` | Tố Châu | Quang Linh | yes | |
 | T07 | Điều chỉnh tồn kho | `availabilityAdjustment()`, `availableElsewhere()` | Tố Châu | Quang Linh | yes | |
@@ -69,7 +69,7 @@ bin/p5 data/full P001 S001 3 --brand Nike
 | T11 | Best substitute by store | `bestSubstituteByStore()` | Jin Long | Tố Châu | yes | |
 | T12 | Extension: --export | `exportTopK()` | Jin Long | Quang Linh | yes | |
 | T13 | Test case | `tests/test_cases.md`, `tests/run_tests.sh` | Tố Châu | Quang Linh | not needed | |
-| T14 | Architecture | `docs/architecture.md` | Quang Linh | Jin Long | not needed | |
+| T14 | Architecture | `docs/architecture.md` | Quang Linh | Jin Long | not needed | #4 |
 | T15 | Slides | `docs/slides.pdf` | Jin Long | Tố Châu | not needed | |
 
 Quy tắc: mỗi thành viên ≥ 2 task code và ≥ 1 task khác; reviewer khác người làm; tiêu đề PR bắt đầu bằng mã task.
@@ -80,5 +80,7 @@ Quy tắc: mỗi thành viên ≥ 2 task code và ≥ 1 task khác; reviewer kh�
 |---|---|---|
 | Claude (Anthropic) | Hỗ trợ dựng khung thư mục và README theo hướng dẫn môn học | T01 |
 | Claude (Anthropic) | Viết flowchart, pseudocode và code `loadProducts()`, `splitLine()`, `isDigits()`, `indexOfId()`; Jin Long đọc hiểu, chạy thử trên sample/full/edge và giải thích được từng dòng | T03 |
-| Claude (Anthropic) | Explained the T14 requirements and suggested a draft of architecture.md and the Mermaid flowchart; I read it, re-checked the P001 example by hand and edited it | T14 |
+| Claude (Anthropic) | Explained the T14 requirements and suggested a draft of architecture.md and the Mermaid flowchart; I read it, re-checked the P001 example by hand and edited it | T14 | 
+| Claude (Anthropic) | Explained the T04 requirements and suggested the loadInventory/stockOf code, flowchart and pseudocode; I traced the inventory test data by hand and checked the warnings and stock values | T04 |
+
 Nguồn tham khảo: đề P5, hướng dẫn nộp bài và hướng dẫn GitHub của môn học.
