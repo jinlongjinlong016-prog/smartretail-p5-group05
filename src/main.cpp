@@ -2,6 +2,7 @@
 // Build: g++ -std=c++17 -Wall -Wextra src/main.cpp -o bin/p5
 // Moi task nam trong mot vung rieng co comment ghi ma task.
 
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -213,6 +214,37 @@ int stockOf(const vector<StockItem>& items, string storeId, string productId) {
     return items[i].stock;
 }
 
+// ============================================================
+// T06 - Diem tuong tu (ham loi)          (Assignee: To Chau)
+// ============================================================
+
+// Diem tuong tu cua san pham c so voi san pham truy van q (0..10):
+//   cung category +4, cung brand +3,
+//   chenh gia < 20% gia cua q +2 (nhan cheo, khong chia),
+//   chenh rating < 0.3 +1 (rating luu dang phan muoi nen so voi 3).
+int similarity(Product q, Product c) {
+    int score = 0;
+
+    if (c.category == q.category) {
+        score = score + 4;
+    }
+    if (c.brand == q.brand) {
+        score = score + 3;
+    }
+
+    long long priceDiff = llabs(c.price - q.price);
+    if (priceDiff * 100 < 20 * q.price) {
+        score = score + 2;
+    }
+
+    int ratingDiff = abs(c.ratingTenths - q.ratingTenths);
+    if (ratingDiff < 3) {
+        score = score + 1;
+    }
+
+    return score;
+}
+
 int main(int argc, char* argv[]) {
     if (argc < 2) {
         cout << "Usage: p5 <data_folder> <product_id> [store_id] [K] [max_price]"
@@ -231,5 +263,22 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     cout << "Loaded " << inventory.size() << " stock rows" << endl;   // temporary, to check T04
+
+    // Tam thoi (M2) de kiem tra T06: in diem Sim cua moi san pham
+    // so voi san pham truy van. T09/T10 se thay bang bang xep hang.
+    if (argc >= 3) {
+        int qi = indexOfId(products, argv[2]);
+        if (qi == -1) {
+            cout << "Product " << argv[2] << " not found" << endl;
+            return 0;
+        }
+        cout << "Similarity to " << argv[2] << ":" << endl;
+        for (int i = 0; i < (int)products.size(); i++) {
+            if (i != qi) {
+                cout << "  " << products[i].id << " sim="
+                     << similarity(products[qi], products[i]) << endl;
+            }
+        }
+    }
     return 0;
 }
