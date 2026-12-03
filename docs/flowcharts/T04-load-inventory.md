@@ -12,39 +12,11 @@ Assignee: Quang Linh · Reviewer: Jin Long
 
 Depends on T02: `struct StockItem { storeId, productId (string), stock (int) }`, and on the T03 helpers `splitLine()` and `isDigits()`.
 
-## Flowchart – loadInventory
+## Flowchart – loadInventory and stockOf
 
-```mermaid
-flowchart TD
-    A(["Start loadInventory(dataDir, items)"]) --> B[/"Open dataDir + /inventory.csv"/]
-    B --> C{"File opened?"}
-    C -- No --> C1[/"cerr: Error: cannot open inventory.csv"/] --> R0(["Return false"])
-    C -- Yes --> D[/"Read header line (skip it)"/]
-    D --> E["lineNo = 1"]
-    E --> F{"Read next line?"}
-    F -- No --> R1(["Return true"])
-    F -- Yes --> G["lineNo = lineNo + 1<br/>fields = splitLine(line, ',')"]
-    G --> H{"fields.size() == 3?"}
-    H -- No --> H1[/"cerr: wrong column count"/] --> F
-    H -- Yes --> I{"store id and product id not empty?"}
-    I -- No --> I1[/"cerr: empty store or product id"/] --> F
-    I -- Yes --> J{"isDigits(stock) and at most 9 digits?"}
-    J -- No --> J1[/"cerr: invalid stock"/] --> F
-    J -- Yes --> K{"Pair already in items?<br/>indexOfStock() != -1"}
-    K -- Yes --> K1[/"cerr: duplicate, keep first"/] --> F
-    K -- No --> L["item.storeId, item.productId,<br/>item.stock = stoi(stock)<br/>items.push_back(item)"]
-    L --> F
-```
+![Flowchart T04](T04-load-inventory.png)
 
-## Flowchart – stockOf
-
-```mermaid
-flowchart TD
-    A(["Start stockOf(items, storeId, productId)"]) --> B[["i = indexOfStock(items, storeId, productId)"]]
-    B --> C{"i == -1?"}
-    C -- Yes --> D(["Return 0"])
-    C -- No --> E(["Return items[i].stock"])
-```
+Editable draw.io file: [T04-load-inventory.drawio](T04-load-inventory.drawio).
 
 ## Pseudocode
 
