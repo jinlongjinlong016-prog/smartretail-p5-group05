@@ -79,8 +79,10 @@ Quy tắc: mỗi thành viên ≥ 2 task code và ≥ 1 task khác; reviewer kh�
 | Công cụ | Dùng cho việc gì | Phần nào |
 |---|---|---|
 | Claude (Anthropic) | Hỗ trợ dựng khung thư mục và README theo hướng dẫn môn học | T01 |
+| Claude (Anthropic) | Viết struct Product, StockItem, hàm toTenths(), flowchart và pseudocode; Tố Châu đọc hiểu, đổi sang bản trả về -1 cho dễ hiểu, chạy thử từng trường hợp rating và giải thích được từng dòng | T02 |
 | Claude (Anthropic) | Viết flowchart, pseudocode và code `loadProducts()`, `splitLine()`, `isDigits()`, `indexOfId()`; Jin Long đọc hiểu, chạy thử trên sample/full/edge và giải thích được từng dòng | T03 |
 | Claude (Anthropic) | Explained the T14 requirements and suggested a draft of architecture.md and the Mermaid flowchart; I read it, re-checked the P001 example by hand and edited it | T14 | 
 | Claude (Anthropic) | Explained the T04 requirements and suggested the loadInventory/stockOf code, flowchart and pseudocode; I traced the inventory test data by hand and checked the warnings and stock values | T04 |
+| Claude (Anthropic) | Viết similarity(), khối in Sim tạm trong main(), flowchart và pseudocode; Tố Châu tự chèn vào main.cpp sau T04, kiểm tra git diff, chạy sample/full/edge | T06 |
 
 Nguồn tham khảo: đề P5, hướng dẫn nộp bài và hướng dẫn GitHub của môn học.
