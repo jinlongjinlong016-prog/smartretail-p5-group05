@@ -9,13 +9,13 @@
 
 Editable draw.io file: [architecture-flowchart.drawio](images/architecture-flowchart.drawio).
 
-Legend: oval = start/end, parallelogram = input/output, rectangle = process step or function call, diamond = decision (Yes/No branches), black dot = loop joins here. "max_price given and price > max_price?" is only true when a max_price is given; "--brand given and brand is different?" is only true when `--brand` is given.
+Legend (brief section 2.6, Figure 1): rounded box = start/end, parallelogram = input/output, rectangle = process, rectangle with double side lines = call to a function that has its own flowchart in `docs/flowcharts/`, diamond = decision (Yes/No branches), black dot = branches join here. "max_price given and price > max_price?" is only true when a max_price is given; "--brand given and brand is different?" is only true when `--brand` is given.
 
 Bad data lines (wrong column count, negative/empty price, invalid rating, duplicate id) do **not** stop the program: the loading function prints a warning with the line number to `cerr` and skips that line.
 
 ## 2. Core function
 
-- `similarity(q, c, reasons)`: similarity score out of 10 (same category +4, same brand +3, price difference < 20% +2, rating difference < 0.3 +1). Flowchart: `docs/flowcharts/T06-similarity.md` _(waiting for T06)_.
+- `similarity(q, c)`: similarity score out of 10 (same category +4, same brand +3, price difference < 20% +2, rating difference < 0.3 +1). Flowchart and pseudocode: [T06-similarity.md](flowcharts/T06-similarity.md) (T06).
 
 Worked example on `data/sample`, query product P001 (Running Shoes, Nike, 3,590,000, 4.7), store S001. P001 is the query, so it is not compared with itself. Price threshold = 20% × 3,590,000 = 718,000.
 
