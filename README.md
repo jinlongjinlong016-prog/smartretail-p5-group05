@@ -61,7 +61,7 @@ bin/p5 data/full P001 S001 3 --brand Nike
 | T03 | Đọc products.csv | `loadProducts()`, `splitLine()`, `isDigits()`, `indexOfId()` | Jin Long | Tố Châu | yes | #3 |
 | T04 | Đọc inventory.csv + tra tồn kho | `loadInventory()`, `stockOf()` | Quang Linh | Jin Long | yes | #5 |
 | T05 | Tìm sản phẩm (đệ quy) | `sortProductsById()`, `findProduct()` – binary search | Quang Linh | Jin Long | yes | |
-| T06 | Điểm tương tự (hàm lõi) | `similarity()` | Tố Châu | Quang Linh | yes | |
+| T06 | Điểm tương tự (hàm lõi) | `similarity()` | Tố Châu | Quang Linh | yes | #7 |
 | T07 | Điều chỉnh tồn kho | `availabilityAdjustment()`, `availableElsewhere()` | Tố Châu | Quang Linh | yes | |
 | T08 | Đọc tham số dòng lệnh | `parseArgs()` (K, max_price, --brand) | Quang Linh | Jin Long | yes | |
 | T09 | Xếp hạng | `comesBefore()`, bubble sort, `rankMatches()` | Jin Long | Tố Châu | yes | |
@@ -79,8 +79,10 @@ Quy tắc: mỗi thành viên ≥ 2 task code và ≥ 1 task khác; reviewer kh�
 | Công cụ | Dùng cho việc gì | Phần nào |
 |---|---|---|
 | Claude (Anthropic) | Hỗ trợ dựng khung thư mục và README theo hướng dẫn môn học | T01 |
+| Claude (Anthropic) | Viết struct Product, StockItem, hàm toTenths(), flowchart và pseudocode; Tố Châu đọc hiểu, đổi sang bản trả về -1 cho dễ hiểu, chạy thử từng trường hợp rating và giải thích được từng dòng | T02 |
 | Claude (Anthropic) | Viết flowchart, pseudocode và code `loadProducts()`, `splitLine()`, `isDigits()`, `indexOfId()`; Jin Long đọc hiểu, chạy thử trên sample/full/edge và giải thích được từng dòng | T03 |
 | Claude (Anthropic) | Explained the T14 requirements and suggested a draft of architecture.md and the overall flowchart (drawn in draw.io); I read it, re-checked the P001 example by hand and edited it | T14 |
 | Claude (Anthropic) | Explained the T04 requirements and suggested the loadInventory/stockOf code, flowchart and pseudocode; I traced the inventory test data by hand and checked the warnings and stock values | T04 |
+| Claude (Anthropic) | Viết similarity(), khối in Sim tạm trong main(), flowchart và pseudocode; Tố Châu tự chèn vào main.cpp sau T04, kiểm tra git diff, chạy sample/full/edge | T06 |
 
 Nguồn tham khảo: đề P5, hướng dẫn nộp bài và hướng dẫn GitHub của môn học.
