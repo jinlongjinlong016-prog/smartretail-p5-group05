@@ -145,6 +145,74 @@ bool loadProducts(string dataDir, vector<Product>& products) {
     return true;
 }
 
+// ============================================================
+// T04 - Read inventory.csv + stock lookup   (Assignee: Quang Linh)
+// ============================================================
+
+// Linear search for the (storeId, productId) pair. Not found -> -1.
+int indexOfStock(const vector<StockItem>& items, string storeId, string productId) {
+    for (int i = 0; i < (int)items.size(); i++) {
+        if (items[i].storeId == storeId && items[i].productId == productId) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// Read dataDir/inventory.csv into items. Bad line: print a warning with the line number to cerr, skip it.
+// Return false if the file cannot be opened; an empty file still returns true.
+bool loadInventory(string dataDir, vector<StockItem>& items) {
+    ifstream file(dataDir + "/inventory.csv");
+    if (!file.is_open()) {
+        cerr << "Error: cannot open " << dataDir << "/inventory.csv" << endl;
+        return false;
+    }
+
+    string line;
+    getline(file, line);            // skip the header line
+    int lineNo = 1;
+
+    while (getline(file, line)) {
+        lineNo = lineNo + 1;
+        vector<string> fields = splitLine(line, ',');
+
+        if (fields.size() != 3) {
+            cerr << "Warning: inventory.csv line " << lineNo << ": wrong column count" << endl;
+            continue;
+        }
+        if (fields[0] == "" || fields[1] == "") {
+            cerr << "Warning: inventory.csv line " << lineNo << ": empty store or product id" << endl;
+            continue;
+        }
+        // At most 9 digits so stoi cannot overflow int.
+        if (!isDigits(fields[2]) || fields[2].length() > 9) {
+            cerr << "Warning: inventory.csv line " << lineNo << ": invalid stock" << endl;
+            continue;
+        }
+        if (indexOfStock(items, fields[0], fields[1]) != -1) {
+            cerr << "Warning: inventory.csv line " << lineNo << ": duplicate "
+                 << fields[0] << "," << fields[1] << ", keep first" << endl;
+            continue;
+        }
+
+        StockItem item;
+        item.storeId = fields[0];
+        item.productId = fields[1];
+        item.stock = stoi(fields[2]);
+        items.push_back(item);
+    }
+    return true;
+}
+
+// Stock of productId at storeId. No line for this pair -> 0 (brief section 2).
+int stockOf(const vector<StockItem>& items, string storeId, string productId) {
+    int i = indexOfStock(items, storeId, productId);
+    if (i == -1) {
+        return 0;
+    }
+    return items[i].stock;
+}
+
 int main(int argc, char* argv[]) {
     if (argc < 2) {
         cout << "Usage: p5 <data_folder> <product_id> [store_id] [K] [max_price]"
@@ -157,5 +225,11 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     cout << "Loaded " << products.size() << " products" << endl;   // tam thoi, de kiem tra T03
+
+    vector<StockItem> inventory;
+    if (!loadInventory(argv[1], inventory)) {
+        return 1;
+    }
+    cout << "Loaded " << inventory.size() << " stock rows" << endl;   // temporary, to check T04
     return 0;
 }
