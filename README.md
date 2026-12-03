@@ -76,13 +76,15 @@ Quy tắc: mỗi thành viên ≥ 2 task code và ≥ 1 task khác; reviewer kh�
 
 ## Khai báo AI và nguồn tham khảo
 
+Nhóm có dùng Claude (Anthropic) để hỗ trợ viết code, flowchart và pseudocode. Với mỗi task, thành viên phụ trách đọc kỹ code, chạy thử trên `data/sample`, `data/full`, `data/edge`, review qua Pull Request và hiểu, giải thích được nội dung từng dòng code. Chi tiết theo từng task:
+
 | Công cụ | Dùng cho việc gì | Phần nào |
 |---|---|---|
 | Claude (Anthropic) | Hỗ trợ dựng khung thư mục và README theo hướng dẫn môn học | T01 |
 | Claude (Anthropic) | Viết struct Product, StockItem, hàm toTenths(), flowchart và pseudocode; Tố Châu đọc hiểu, đổi sang bản trả về -1 cho dễ hiểu, chạy thử từng trường hợp rating và giải thích được từng dòng | T02 |
 | Claude (Anthropic) | Viết flowchart, pseudocode và code `loadProducts()`, `splitLine()`, `isDigits()`, `indexOfId()`; Jin Long đọc hiểu, chạy thử trên sample/full/edge và giải thích được từng dòng | T03 |
-| Claude (Anthropic) | Explained the T14 requirements and suggested a draft of architecture.md and the overall flowchart (drawn in draw.io); I read it, re-checked the P001 example by hand and edited it | T14 |
-| Claude (Anthropic) | Explained the T04 requirements and suggested the loadInventory/stockOf code, flowchart and pseudocode; I traced the inventory test data by hand and checked the warnings and stock values | T04 |
+| Claude (Anthropic) | Giải thích yêu cầu T14, hỗ trợ viết bản nháp architecture.md và flowchart tổng thể (vẽ bằng draw.io); Quang Linh đọc hiểu, tự tính lại ví dụ P001 bằng tay và chỉnh sửa | T14 |
+| Claude (Anthropic) | Hỗ trợ viết code `loadInventory()`, `stockOf()`, `indexOfStock()`, flowchart và pseudocode; Quang Linh đọc hiểu, dò tay dữ liệu inventory, kiểm tra cảnh báo và giá trị tồn kho | T04 |
 | Claude (Anthropic) | Viết similarity(), khối in Sim tạm trong main(), flowchart và pseudocode; Tố Châu tự chèn vào main.cpp sau T04, kiểm tra git diff, chạy sample/full/edge | T06 |
 
 Nguồn tham khảo: đề P5, hướng dẫn nộp bài và hướng dẫn GitHub của môn học.
