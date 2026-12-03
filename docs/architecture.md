@@ -5,55 +5,17 @@
 
 ## 1. Overall program flow
 
-```mermaid
-flowchart TD
-    A(["Start"]) --> B[/"Input command: data_folder, product_id, store_id, K, max_price, --brand, --export"/]
-    B --> C[["parseArgs()"]]
-    C --> D{"Arguments valid?"}
-    D -- No --> E1[/"Print error + usage"/]
-    D -- Yes --> E[["loadProducts(): read products.csv"]]
-    E --> F{"File opened?"}
-    F -- No --> E2[/"Print Error: cannot open products.csv"/]
-    F -- Yes --> G[["loadInventory(): read inventory.csv"]]
-    G --> H{"File opened?"}
-    H -- No --> E3[/"Print Error: cannot open inventory.csv"/]
-    H -- Yes --> I[["sortProductsById()"]]
-    I --> J[["findProduct(): recursive binary search"]]
-    J --> K{"Found?"}
-    K -- No --> E4[/"Print Product not found"/]
-    K -- Yes --> L["i = 0, excluded = 0<br/>n = number of products"]
-    L --> M{"i < n?"}
-    M -- Yes --> N{"Is the query product?"}
-    N -- Yes --> INC["i = i + 1"]
-    N -- No --> O{"Price > max_price?"}
-    O -- Yes --> P["excluded = excluded + 1"]
-    P --> INC
-    O -- No --> Q{"Different from chosen brand?"}
-    Q -- Yes --> INC
-    Q -- No --> R[["similarity(), stockOf(), availabilityAdjustment()<br/>Final = Sim + Adj, add to list"]]
-    R --> INC
-    INC --> M
-    M -- No --> S[/"Print number of excluded products"/]
-    S --> T[["rankMatches(): bubble sort using comesBefore()"]]
-    T --> U[/"printReport(): full table, Top-K, reasons"/]
-    U --> V[/"bestSubstituteByStore(): table by store"/]
-    V --> W{"--export given?"}
-    W -- Yes --> X[/"exportTopK(): write CSV file"/]
-    W -- No --> Z0(["End: return 0"])
-    X --> Z0
-    E1 --> Z1(["End: return 1"])
-    E2 --> Z1
-    E3 --> Z1
-    E4 --> Z1
-```
+![Overall program flow](images/architecture-flowchart.png)
 
-Legend: diamond = decision (Yes/No branches), double-sided box = function call, parallelogram = input/output, rounded box = start/end. "Price > max_price?" is only true when a max_price is given; "Different from chosen brand?" is only true when `--brand` is given.
+Editable draw.io file: [architecture-flowchart.drawio](images/architecture-flowchart.drawio).
+
+Legend (brief section 2.6, Figure 1): rounded box = start/end, parallelogram = input/output, rectangle = process, rectangle with double side lines = call to a function that has its own flowchart in `docs/flowcharts/`, diamond = decision (Yes/No branches), black dot = branches join here. "max_price given and price > max_price?" is only true when a max_price is given; "--brand given and brand is different?" is only true when `--brand` is given.
 
 Bad data lines (wrong column count, negative/empty price, invalid rating, duplicate id) do **not** stop the program: the loading function prints a warning with the line number to `cerr` and skips that line.
 
 ## 2. Core function
 
-- `similarity(q, c, reasons)`: similarity score out of 10 (same category +4, same brand +3, price difference < 20% +2, rating difference < 0.3 +1). Flowchart: `docs/flowcharts/T06-similarity.md` _(waiting for T06)_.
+- `similarity(q, c)`: similarity score out of 10 (same category +4, same brand +3, price difference < 20% +2, rating difference < 0.3 +1). Flowchart and pseudocode: [T06-similarity.md](flowcharts/T06-similarity.md) (T06).
 
 Worked example on `data/sample`, query product P001 (Running Shoes, Nike, 3,590,000, 4.7), store S001. P001 is the query, so it is not compared with itself. Price threshold = 20% × 3,590,000 = 718,000.
 
@@ -81,11 +43,11 @@ main
 │   ├── isDigits()
 │   ├── toTenths()                      T02
 │   └── indexOfId()
-├── loadInventory()                     T04 (planned)
+├── loadInventory()                     T04
 ├── sortProductsById()                  T05 (planned)
 ├── findProduct()  ── calls itself      T05 (planned, recursive)
 ├── similarity()                        T06 (planned)
-├── stockOf()                           T04 (planned)
+├── stockOf()                           T04
 ├── availabilityAdjustment()            T07 (planned)
 ├── rankMatches()                       T09 (planned)
 │   └── comesBefore()
