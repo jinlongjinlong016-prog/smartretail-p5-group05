@@ -1,23 +1,23 @@
-# T07 – Điều chỉnh tồn kho: `availabilityAdjustment()`, `availableElsewhere()`
+# T07 – Stock adjustment: `availabilityAdjustment()`, `availableElsewhere()`
 
 Assignee: Tố Châu · Reviewer: Quang Linh
 
-Dùng `struct StockItem` (T02) và dữ liệu `inventory` do `loadInventory()` (T04) đọc. Tồn kho tại cửa hàng đang xét lấy bằng `stockOf()` (T04).
+Uses `struct StockItem` (T02) and the `inventory` list read by `loadInventory()` (T04). The stock in the current store comes from `stockOf()` (T04).
 
 ---
 
 ## 1. `availabilityAdjustment(stock)`
 
-Input: `stock` – tồn kho của sản phẩm tại cửa hàng đang xét (số nguyên ≥ 0; T04 đã bỏ dòng tồn kho âm).
-Output: điểm điều chỉnh `adj`, được cộng vào điểm Sim: Final = Sim + Adj (T09).
+Input: `stock` – stock of the product in the current store (integer ≥ 0; T04 already skips negative stock lines).
+Output: the adjustment `adj`, added to the similarity score: Final = Sim + Adj (T09).
 
-| stock | adj | Ghi chú |
+| stock | adj | Note |
 |---|---|---|
-| 0 | −5 | hết hàng, vẫn hiển thị trong bảng |
-| 1 hoặc 2 | 0 | |
-| ≥ 3 | +1 | |
+| 0 | −5 | out of stock, still shown in the table |
+| 1 or 2 | 0 | |
+| 3 or more | +1 | |
 
-Biên: `stock <= 2` (có dấu `=`), nên stock = 2 được 0, stock = 3 được +1.
+Boundary: `stock <= 2` (with `=`), so stock 2 gives 0 and stock 3 gives +1.
 
 ![Flowchart T07 availabilityAdjustment](T07-availabilityAdjustment.drawio.png)
 
@@ -35,25 +35,25 @@ FUNCTION availabilityAdjustment(stock)
     RETURN adj
 ```
 
-Kiểm tra biên:
+Boundary check:
 
 | stock | stock == 0 ? | stock <= 2 ? | adj |
 |---|---|---|---|
-| 0 | Có | – | −5 |
-| 1 | Không | Có | 0 |
-| 2 | Không | Có | 0 |
-| 3 | Không | Không | 1 |
+| 0 | Yes | – | −5 |
+| 1 | No | Yes | 0 |
+| 2 | No | Yes | 0 |
+| 3 | No | No | 1 |
 
 ---
 
 ## 2. `availableElsewhere(items, productId, storeId)`
 
-Input: `items` – danh sách tồn kho (`vector<StockItem>`), `productId` – sản phẩm cần xem, `storeId` – cửa hàng đang xét.
-Output: chuỗi mã các cửa hàng **khác** `storeId` còn hàng (stock > 0) của sản phẩm đó, theo thứ tự trong `inventory.csv`, ngăn cách bằng `", "`, ví dụ `"S002, S003"`. Không có cửa hàng nào → chuỗi rỗng `""`.
+Input: `items` – the stock list (`vector<StockItem>`), `productId` – the product to check, `storeId` – the current store.
+Output: the IDs of the **other** stores (not `storeId`) that still have the product (stock > 0), in the order of `inventory.csv`, joined with `", "`, for example `"S002, S003"`. If no other store has it, the result is `""`.
 
-Dùng cho dòng "cửa hàng khác còn hàng" trong Top-K (T10).
+Used for the "in stock at" line of an out-of-stock product in the Top-K (T10). The brief (section 4) asks for stores with stock ≥ 1, which is the same as `stock > 0` for integers.
 
-Tìm tuần tự qua toàn bộ `items`, vì một sản phẩm có thể có ở nhiều cửa hàng.
+Linear search over all `items`, because one product can have lines in many stores.
 
 ![Flowchart T07 availableElsewhere](T07-availableElsewhere.drawio.png)
 
@@ -62,12 +62,12 @@ Pseudocode:
 ```
 FUNCTION availableElsewhere(items, productId, storeId)
     result = ""
-    FOR i = 0 TO số phần tử items - 1
+    FOR i = 0 TO size of items - 1
         IF items[i].productId == productId
            AND items[i].storeId != storeId
            AND items[i].stock > 0 THEN
             IF result != "" THEN
-                result = result + ", "          // đã có cửa hàng trước đó
+                result = result + ", "          // there is already a store before
             END IF
             result = result + items[i].storeId
         END IF
@@ -75,7 +75,7 @@ FUNCTION availableElsewhere(items, productId, storeId)
     RETURN result
 ```
 
-Ví dụ, với inventory:
+Example, with these inventory lines:
 
 ```
 S001,P002,0
@@ -85,10 +85,15 @@ S003,P003,7
 S002,P003,1
 ```
 
-| Gọi | Kết quả | Vì sao |
+| Call | Result | Why |
 |---|---|---|
-| `availableElsewhere(items, "P002", "S001")` | `"S002"` | S003 có stock 0 nên không tính |
-| `availableElsewhere(items, "P003", "S001")` | `"S003, S002"` | theo thứ tự dòng trong tệp |
-| `availableElsewhere(items, "P002", "S002")` | `""` | S002 là cửa hàng đang xét; các cửa hàng còn lại hết hàng |
+| `availableElsewhere(items, "P002", "S001")` | `"S002"` | S003 has stock 0, so it is not counted |
+| `availableElsewhere(items, "P003", "S001")` | `"S003, S002"` | in the order of the file |
+| `availableElsewhere(items, "P002", "S002")` | `""` | S002 is the current store; the other stores are out of stock |
 
-Các hình `.drawio.png` có nhúng sơ đồ: mở bằng draw.io (File → Open from → Device) để sửa.
+## Check against the brief
+
+- `p5 data/sample P001` at S001: Stock and Adj are the same as the Stock and Adj columns of the sample output (brief section 6). P003 has no other store, as in `in stock at: no other store`.
+- `p5 data/full P001 S001`: `P003 stock=0 adj=-5 elsewhere=S002, S003` (brief section 7: out of stock in this store but available in another store).
+
+The `.drawio.png` images contain the diagram: open them in draw.io (File → Open from → Device) to edit.

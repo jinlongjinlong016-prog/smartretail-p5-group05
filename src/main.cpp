@@ -245,13 +245,12 @@ int similarity(Product q, Product c) {
     return score;
 }
 
-
 // ============================================================
-// T07 - Dieu chinh ton kho                (Assignee: To Chau)
+// T07 - Stock adjustment                  (Assignee: To Chau)
 // ============================================================
 
-// Diem dieu chinh theo ton kho tai cua hang dang xet:
-//   stock = 0 -> -5 (het hang, van hien thi), stock 1..2 -> 0, stock >= 3 -> +1.
+// Score adjustment from the stock in the current store:
+//   stock 0 -> -5 (out of stock, still shown), stock 1..2 -> 0, stock >= 3 -> +1.
 int availabilityAdjustment(int stock) {
     int adj;
     if (stock == 0) {
@@ -264,8 +263,8 @@ int availabilityAdjustment(int stock) {
     return adj;
 }
 
-// Cac cua hang KHAC storeId con hang (stock > 0) cua productId,
-// theo thu tu trong inventory.csv, ngan cach bang ", ". Khong co -> "".
+// Other stores (not storeId) that still have productId (stock > 0),
+// in inventory.csv order, joined with ", ". No other store -> "".
 string availableElsewhere(const vector<StockItem>& items, string productId, string storeId) {
     string result = "";
     for (int i = 0; i < (int)items.size(); i++) {
@@ -315,8 +314,8 @@ int main(int argc, char* argv[]) {
             }
         }
     }
-    // Tam thoi de kiem tra T07: ton kho, diem dieu chinh va cua hang khac con hang.
-    // T09/T10 se thay bang bang xep hang.
+    // Temporary test for T07: stock, adjustment and other stores with stock.
+    // T09/T10 will replace this with the ranking table.
     if (argc >= 3) {
         string storeId = "S001";
         if (argc >= 4) {
