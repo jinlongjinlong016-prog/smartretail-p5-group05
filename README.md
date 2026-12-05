@@ -84,5 +84,6 @@ Quy tắc: mỗi thành viên ≥ 2 task code và ≥ 1 task khác; reviewer kh�
 | Claude (Anthropic) | Explained the T14 requirements and suggested a draft of architecture.md and the overall flowchart (drawn in draw.io); I read it, re-checked the P001 example by hand and edited it | T14 |
 | Claude (Anthropic) | Explained the T04 requirements and suggested the loadInventory/stockOf code, flowchart and pseudocode; I traced the inventory test data by hand and checked the warnings and stock values | T04 |
 | Claude (Anthropic) | Viết similarity(), khối in Sim tạm trong main(), flowchart và pseudocode; Tố Châu tự chèn vào main.cpp sau T04, kiểm tra git diff, chạy sample/full/edge | T06 |
+| Claude (Anthropic) | Wrote availabilityAdjustment(), availableElsewhere(), the test code in main(), the flowcharts and the pseudocode. Tố Châu added the code to main.cpp, checked it with git diff, ran it on sample/full/edge and compared stock and adj with the sample output in section 6 | T07 |
 
 Nguồn tham khảo: đề P5, hướng dẫn nộp bài và hướng dẫn GitHub của môn học.
