@@ -88,10 +88,14 @@ FUNCTION parseArgs(argc, argv, args)
     END IF
     IF pos.size() == 5 THEN
         IF NOT isDigits(pos[4]) THEN
-            PRINT to cerr "Error: max_price must be a whole number of VND: " + pos[4]
+            PRINT to cerr "Error: max_price must be a positive integer: " + pos[4]
             RETURN false
         END IF
         args.maxPrice = stoll(pos[4])
+        IF args.maxPrice < 1 THEN                      // 0 is not a positive price
+            PRINT to cerr "Error: max_price must be a positive integer: " + pos[4]
+            RETURN false
+        END IF
     END IF
     RETURN true
 END FUNCTION
@@ -103,6 +107,8 @@ Why K has at most 9 digits: `k` is an `int` (up to 2,147,483,647), so any 9-digi
 
 Why `-1` means "no price limit": a real max_price can never be negative, because `isDigits` rejects the minus sign.
 
+Why max_price = 0 is rejected: brief section 4 asks for an error when K or the maximum price is not a positive integer. `isDigits` lets `0` through, so `args.maxPrice < 1` is checked after `stoll`, the same way `args.k < 1` is checked for K. Without it, `p5 data/full P001 S001 3 0` would exclude every product.
+
 ## Expected results (for TC07 in tests/test_cases.md)
 
 | Command | Result |
@@ -112,8 +118,9 @@ Why `-1` means "no price limit": a real max_price can never be negative, because
 | `bin/p5 data/full P001 --brand Nike` | `--brand` right after the product id: store S001, K = 3, only the 11 Nike products in the table |
 | `bin/p5 data/full P001 S001 5 4000000 --export out.csv --brand Adidas` | `TOP 5`, only Adidas products, `Excluded (above max price 4,000,000): 8 products`; `exportFile = out.csv` is kept for T12 |
 | `bin/p5 data/sample P001 S001 9` | `TOP 9`, but only the 7 other products are printed (no reading past the end) |
-| `bin/p5 data/full P001 S001 3 abc` | `Error: max_price must be a whole number of VND: abc`, exit code 1 |
-| `bin/p5 data/full P001 S001 3 -5` | `Error: max_price must be a whole number of VND: -5`, exit code 1 |
+| `bin/p5 data/full P001 S001 3 abc` | `Error: max_price must be a positive integer: abc`, exit code 1 |
+| `bin/p5 data/full P001 S001 3 -5` | `Error: max_price must be a positive integer: -5`, exit code 1 |
+| `bin/p5 data/full P001 S001 3 0` | `Error: max_price must be a positive integer: 0`, exit code 1 |
 | `bin/p5 data/full P001 S001 0` | `Error: K must be a positive integer: 0`, exit code 1 |
 | `bin/p5 data/full P001 S001 -2` | `Error: K must be a positive integer: -2`, exit code 1 |
 | `bin/p5 data/full P001 S001 9999999999` | `Error: K must be a positive integer: 9999999999` (10 digits), exit code 1 |
