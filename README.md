@@ -65,7 +65,7 @@ bin/p5 data/full P001 S001 3 --brand Nike
 | T07 | Điều chỉnh tồn kho | availabilityAdjustment(), availableElsewhere() | Tố Châu | Quang Linh | yes | #10 |
 | T08 | Đọc tham số dòng lệnh | `parseArgs()` (K, max_price, --brand) | Quang Linh | Jin Long | yes | |
 | T09 | Xếp hạng | `struct Match`, `comesBefore()`, `sortMatches()` (bubble sort), `rankMatches()` | Jin Long | Tố Châu | yes | #12 |
-| T10 | In báo cáo | `printReport()` | Quang Linh | Jin Long | yes | |
+| T10 | In báo cáo | `printReport()`, `printTopK()`, `stockLabel()`, `formatPrice()` | Quang Linh | Jin Long | yes | |
 | T11 | Best substitute by store | `listStores()`, `bestSubstituteByStore()` | Jin Long | Tố Châu | yes | #13 |
 | T12 | Extension: --export | `exportTopK()` | Jin Long | Quang Linh | yes | |
 | T13 | Test case | `tests/test_cases.md`, `tests/run_tests.sh` | Tố Châu | Quang Linh | not needed | |
@@ -87,5 +87,6 @@ Quy tắc: mỗi thành viên ≥ 2 task code và ≥ 1 task khác; reviewer kh�
 | Claude (Anthropic) | Wrote availabilityAdjustment(), availableElsewhere(), the test code in main(), the flowcharts and the pseudocode. Tố Châu added the code to main.cpp, checked it with git diff, ran it on sample/full/edge and compared stock and adj with the sample output in section 6 | T07 |
 | Claude (Anthropic) | Wrote struct Match, comesBefore(), sortMatches(), rankMatches(), their flowcharts, pseudocode and test; Jin Long studied each function, ran sample/full/edge and can explain every line | T09 |
 | Claude (Anthropic) | Wrote listStores() and bestSubstituteByStore(), their flowcharts, pseudocode and test; Jin Long studied each function, ran sample/full/edge and can explain every line | T11 |
+| Claude (Anthropic) | Explained the T10 requirements and suggested the printReport/printTopK/stockLabel/formatPrice code, flowcharts and pseudocode; I compared the output line by line with the sample output in brief section 6 and ran the full and edge data | T10 | 
 
 Nguồn tham khảo: đề P5, hướng dẫn nộp bài và hướng dẫn GitHub của môn học.
