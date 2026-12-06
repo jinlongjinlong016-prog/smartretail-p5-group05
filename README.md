@@ -63,7 +63,7 @@ bin/p5 data/full P001 S001 3 --brand Nike
 | T05 | Tìm sản phẩm (đệ quy) | `sortProductsById()`, `findProduct()` – binary search | Quang Linh | Jin Long | yes | #11 |
 | T06 | Điểm tương tự (hàm lõi) | similarity(), addReason() | Tố Châu | Quang Linh | yes | #7, #14 |
 | T07 | Điều chỉnh tồn kho | availabilityAdjustment(), availableElsewhere() | Tố Châu | Quang Linh | yes | #10 |
-| T08 | Đọc tham số dòng lệnh | `parseArgs()`, `readOptions()` (store, K, max_price, --brand, --export) | Quang Linh | Jin Long | yes | |
+| T08 | Đọc tham số dòng lệnh | `parseArgs()`, `readOptions()` (store, K, max_price, --brand, --export) | Quang Linh | Jin Long | yes | #16 |
 | T09 | Xếp hạng | `struct Match`, `comesBefore()`, `sortMatches()` (bubble sort), `rankMatches()` | Jin Long | Tố Châu | yes | #12 |
 | T10 | In báo cáo | `printReport()`, `printTopK()`, `stockLabel()`, `formatPrice()` | Quang Linh | Jin Long | yes | #15 |
 | T11 | Best substitute by store | `listStores()`, `bestSubstituteByStore()` | Jin Long | Tố Châu | yes | #13 |
