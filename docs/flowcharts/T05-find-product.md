@@ -28,8 +28,7 @@ Both images were exported from draw.io with "Include a copy of my diagram", so t
 
 ```
 FUNCTION sortProductsById(products)              // insertion sort by id
-    i = 1
-    WHILE i < products.size()
+    FOR i = 1 TO products.size() - 1
         key = products[i]
         j = i - 1
         WHILE j >= 0 AND products[j].id > key.id
@@ -37,8 +36,7 @@ FUNCTION sortProductsById(products)              // insertion sort by id
             j = j - 1
         END WHILE
         products[j + 1] = key
-        i = i + 1
-    END WHILE
+    END FOR
 END FUNCTION
 
 FUNCTION findProduct(products, id, low, high)    // recursive binary search
