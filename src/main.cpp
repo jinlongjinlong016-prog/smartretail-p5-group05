@@ -411,10 +411,14 @@ bool parseArgs(int argc, char* argv[], Args& args) {
     }
     if (pos.size() == 5) {
         if (!isDigits(pos[4])) {        // negative, text or empty -> rejected
-            cerr << "Error: max_price must be a whole number of VND: " << pos[4] << endl;
+            cerr << "Error: max_price must be a positive integer: " << pos[4] << endl;
             return false;
         }
         args.maxPrice = stoll(pos[4]);
+        if (args.maxPrice < 1) {        // 0 is not a positive price (brief section 4)
+            cerr << "Error: max_price must be a positive integer: " << pos[4] << endl;
+            return false;
+        }
     }
     return true;
 }
