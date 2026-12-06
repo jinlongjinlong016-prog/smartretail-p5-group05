@@ -215,6 +215,43 @@ int stockOf(const vector<StockItem>& items, string storeId, string productId) {
 }
 
 // ============================================================
+// T05 - Find a product (recursive)     (Assignee: Quang Linh)
+// ============================================================
+
+// Insertion sort: put products in ascending order of id ("P001" < "P002" < ...).
+// Binary search in findProduct() only works on an array sorted this way.
+void sortProductsById(vector<Product>& products) {
+    for (int i = 1; i < (int)products.size(); i++) {
+        Product key = products[i];
+        int j = i - 1;
+        while (j >= 0 && products[j].id > key.id) {
+            products[j + 1] = products[j];      // shift the bigger id one place right
+            j = j - 1;
+        }
+        products[j + 1] = key;
+    }
+}
+
+// Recursive binary search for id in products[low..high] (products sorted by id).
+// Returns the index of the product, or -1 if id is not in the range.
+int findProduct(const vector<Product>& products, string id, int low, int high) {
+    int result;
+    if (low > high) {
+        result = -1;                    // base case: empty range, id is not here
+    } else {
+        int mid = (low + high) / 2;
+        if (products[mid].id == id) {
+            result = mid;               // base case: found
+        } else if (id < products[mid].id) {
+            result = findProduct(products, id, low, mid - 1);     // search the left half
+        } else {
+            result = findProduct(products, id, mid + 1, high);    // search the right half
+        }
+    }
+    return result;
+}
+
+// ============================================================
 // T06 - Diem tuong tu (ham loi)          (Assignee: To Chau)
 // ============================================================
 
@@ -301,7 +338,8 @@ int main(int argc, char* argv[]) {
     // Tam thoi (M2) de kiem tra T06: in diem Sim cua moi san pham
     // so voi san pham truy van. T09/T10 se thay bang bang xep hang.
     if (argc >= 3) {
-        int qi = indexOfId(products, argv[2]);
+        sortProductsById(products);                                      // T05
+        int qi = findProduct(products, argv[2], 0, (int)products.size() - 1);   // T05
         if (qi == -1) {
             cout << "Product " << argv[2] << " not found" << endl;
             return 0;
