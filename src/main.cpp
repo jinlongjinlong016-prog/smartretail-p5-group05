@@ -218,31 +218,154 @@ int stockOf(const vector<StockItem>& items, string storeId, string productId) {
 // T06 - Diem tuong tu (ham loi)          (Assignee: To Chau)
 // ============================================================
 
+// Noi them mot ly do vao reasons, ngan cach bang ", ".
+void addReason(string& reasons, string text) {
+    if (reasons != "") {
+        reasons = reasons + ", ";
+    }
+    reasons = reasons + text;
+}
+
 // Diem tuong tu cua san pham c so voi san pham truy van q (0..10):
 //   cung category +4, cung brand +3,
 //   chenh gia < 20% gia cua q +2 (nhan cheo, khong chia),
 //   chenh rating < 0.3 +1 (rating luu dang phan muoi nen so voi 3).
-int similarity(Product q, Product c) {
+// Moi tieu chi duoc diem thi ghi ly do vao reasons (vi du "category +4, brand +3").
+int similarity(const Product& q, const Product& c, string& reasons) {
     int score = 0;
+    reasons = "";
 
     if (c.category == q.category) {
         score = score + 4;
+        addReason(reasons, "category +4");
     }
     if (c.brand == q.brand) {
         score = score + 3;
+        addReason(reasons, "brand +3");
     }
 
     long long priceDiff = llabs(c.price - q.price);
     if (priceDiff * 100 < 20 * q.price) {
         score = score + 2;
+        addReason(reasons, "close price +2");
     }
 
     int ratingDiff = abs(c.ratingTenths - q.ratingTenths);
     if (ratingDiff < 3) {
         score = score + 1;
+        addReason(reasons, "close rating +1");
     }
 
     return score;
+}
+
+// ============================================================
+// T07 - Dieu chinh ton kho                (Assignee: To Chau)
+// ============================================================
+
+// Diem dieu chinh theo ton kho tai cua hang dang xet:
+//   stock = 0 -> -5 (het hang, van hien thi), stock 1..2 -> 0, stock >= 3 -> +1.
+int availabilityAdjustment(int stock) {
+    int adj;
+    if (stock == 0) {
+        adj = -5;
+    } else if (stock <= 2) {
+        adj = 0;
+    } else {
+        adj = 1;
+    }
+    return adj;
+}
+
+// Cac cua hang KHAC storeId con hang (stock > 0) cua productId,
+// theo thu tu trong inventory.csv, ngan cach bang ", ". Khong co -> "".
+string availableElsewhere(const vector<StockItem>& items, string productId, string storeId) {
+    string result = "";
+    for (int i = 0; i < (int)items.size(); i++) {
+        if (items[i].productId == productId && items[i].storeId != storeId
+            && items[i].stock > 0) {
+            if (result != "") {
+                result = result + ", ";
+            }
+            result = result + items[i].storeId;
+        }
+    }
+    return result;
+}
+
+// ============================================================
+// T09 - Xep hang                        (Assignee: Jin Long)
+// ============================================================
+
+// Ket qua cham diem cua mot san pham so voi san pham truy van.
+struct Match {
+    Product p;
+    int sim;            // diem tuong tu 0-10 (T06)
+    int stock;          // ton kho tai cua hang dang xet (khong co dong -> 0)
+    int adj;            // dieu chinh ton kho -5 / 0 / +1 (T07)
+    int finalScore;     // sim + adj
+    string reasons;     // vi du "category +4, brand +3" (do similarity() ghi vao)
+};
+
+// true neu a phai dung truoc b:
+// Final giam dan -> Sim giam dan -> rating giam dan -> product_id tang dan.
+bool comesBefore(const Match& a, const Match& b) {
+    if (a.finalScore != b.finalScore) {
+        return a.finalScore > b.finalScore;
+    }
+    if (a.sim != b.sim) {
+        return a.sim > b.sim;
+    }
+    if (a.p.ratingTenths != b.p.ratingTenths) {
+        return a.p.ratingTenths > b.p.ratingTenths;
+    }
+    return a.p.id < b.p.id;
+}
+
+// Bubble sort tu viet (de bai cam std::sort). Sau moi luot, phan tu "cuoi bang" noi ve cuoi.
+void sortMatches(vector<Match>& matches) {
+    int n = matches.size();
+    for (int pass = 0; pass < n - 1; pass++) {
+        for (int j = 0; j < n - 1 - pass; j++) {
+            if (comesBefore(matches[j + 1], matches[j])) {
+                Match tmp = matches[j];
+                matches[j] = matches[j + 1];
+                matches[j + 1] = tmp;
+            }
+        }
+    }
+}
+
+// Cham diem va xep hang moi san pham khac q tai cua hang storeId.
+// maxPrice = -1: khong gioi han gia. brand = "": khong loc brand.
+// Ket qua dua vao matches (da sap xep). Tra ve so san pham bi loai vi dat hon maxPrice.
+int rankMatches(const vector<Product>& products, const vector<StockItem>& inventory,
+                const Product& q, string storeId, long long maxPrice, string brand,
+                vector<Match>& matches) {
+    matches.clear();
+    int excluded = 0;
+    for (int i = 0; i < (int)products.size(); i++) {
+        const Product& c = products[i];
+        if (c.id == q.id) {
+            continue;                                   // khong so voi chinh no
+        }
+        if (maxPrice != -1 && c.price > maxPrice) {
+            excluded = excluded + 1;                    // gia dung bang maxPrice van giu
+            continue;
+        }
+        if (brand != "" && c.brand != brand) {
+            continue;
+        }
+        Match m;
+        m.p = c;
+        m.sim = similarity(q, c, m.reasons);            // T06: tra diem, ghi ly do vao m.reasons
+        m.stock = stockOf(inventory, storeId, c.id);    // T04: khong co dong -> 0
+        m.adj = availabilityAdjustment(m.stock);        // T07
+        m.finalScore = m.sim + m.adj;
+        matches.push_back(m);
+    }
+    sortMatches(matches);
+    return excluded;
 }
 
 int main(int argc, char* argv[]) {
@@ -275,9 +398,31 @@ int main(int argc, char* argv[]) {
         cout << "Similarity to " << argv[2] << ":" << endl;
         for (int i = 0; i < (int)products.size(); i++) {
             if (i != qi) {
-                cout << "  " << products[i].id << " sim="
-                     << similarity(products[qi], products[i]) << endl;
+                string reasons;
+                int sim = similarity(products[qi], products[i], reasons);
+                cout << "  " << products[i].id << " sim=" << sim
+                     << " reasons: " << reasons << endl;
             }
+        }
+    }
+
+    // Tam thoi de kiem tra T07: ton kho, diem dieu chinh va cua hang khac con hang.
+    // T09/T10 se thay bang bang xep hang.
+    if (argc >= 3) {
+        string storeId = "S001";
+        if (argc >= 4) {
+            storeId = argv[3];
+        }
+        cout << "Availability at " << storeId << ":" << endl;
+        for (int i = 0; i < (int)products.size(); i++) {
+            int stock = stockOf(inventory, storeId, products[i].id);
+            string others = availableElsewhere(inventory, products[i].id, storeId);
+            if (others == "") {
+                others = "-";
+            }
+            cout << "  " << products[i].id << " stock=" << stock
+                 << " adj=" << availabilityAdjustment(stock)
+                 << " elsewhere=" << others << endl;
         }
     }
     return 0;
