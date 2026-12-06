@@ -282,6 +282,40 @@ int similarity(Product q, Product c) {
     return score;
 }
 
+// ============================================================
+// T07 - Stock adjustment                  (Assignee: To Chau)
+// ============================================================
+
+// Score adjustment from the stock in the current store:
+//   stock 0 -> -5 (out of stock, still shown), stock 1..2 -> 0, stock >= 3 -> +1.
+int availabilityAdjustment(int stock) {
+    int adj;
+    if (stock == 0) {
+        adj = -5;
+    } else if (stock <= 2) {
+        adj = 0;
+    } else {
+        adj = 1;
+    }
+    return adj;
+}
+
+// Other stores (not storeId) that still have productId (stock > 0),
+// in inventory.csv order, joined with ", ". No other store -> "".
+string availableElsewhere(const vector<StockItem>& items, string productId, string storeId) {
+    string result = "";
+    for (int i = 0; i < (int)items.size(); i++) {
+        if (items[i].productId == productId && items[i].storeId != storeId
+            && items[i].stock > 0) {
+            if (result != "") {
+                result = result + ", ";
+            }
+            result = result + items[i].storeId;
+        }
+    }
+    return result;
+}
+
 int main(int argc, char* argv[]) {
     if (argc < 2) {
         cout << "Usage: p5 <data_folder> <product_id> [store_id] [K] [max_price]"
@@ -316,6 +350,25 @@ int main(int argc, char* argv[]) {
                 cout << "  " << products[i].id << " sim="
                      << similarity(products[qi], products[i]) << endl;
             }
+        }
+    }
+    // Temporary test for T07: stock, adjustment and other stores with stock.
+    // T09/T10 will replace this with the ranking table.
+    if (argc >= 3) {
+        string storeId = "S001";
+        if (argc >= 4) {
+            storeId = argv[3];
+        }
+        cout << "Availability at " << storeId << ":" << endl;
+        for (int i = 0; i < (int)products.size(); i++) {
+            int stock = stockOf(inventory, storeId, products[i].id);
+            string others = availableElsewhere(inventory, products[i].id, storeId);
+            if (others == "") {
+                others = "-";
+            }
+            cout << "  " << products[i].id << " stock=" << stock
+                 << " adj=" << availabilityAdjustment(stock)
+                 << " elsewhere=" << others << endl;
         }
     }
     return 0;
