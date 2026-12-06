@@ -252,31 +252,45 @@ int findProduct(const vector<Product>& products, string id, int low, int high) {
 }
 
 // ============================================================
-// T06 - Diem tuong tu (ham loi)          (Assignee: To Chau)
+// T06 - Similarity score (core function)  (Assignee: To Chau)
 // ============================================================
 
-// Diem tuong tu cua san pham c so voi san pham truy van q (0..10):
-//   cung category +4, cung brand +3,
-//   chenh gia < 20% gia cua q +2 (nhan cheo, khong chia),
-//   chenh rating < 0.3 +1 (rating luu dang phan muoi nen so voi 3).
-int similarity(Product q, Product c) {
+// Add one reason to the end of reasons, joined with ", ".
+void addReason(string& reasons, string text) {
+    if (reasons != "") {
+        reasons = reasons + ", ";
+    }
+    reasons = reasons + text;
+}
+
+// Similarity score of product c compared with the query product q (0..10):
+//   same category +4, same brand +3,
+//   price difference < 20% of q's price +2 (cross-multiplied, no division),
+//   rating difference < 0.3 +1 (ratings are stored in tenths, so compare with 3).
+// Each criterion that scores adds its reason to reasons (for example "category +4, brand +3").
+int similarity(const Product& q, const Product& c, string& reasons) {
     int score = 0;
+    reasons = "";
 
     if (c.category == q.category) {
         score = score + 4;
+        addReason(reasons, "category +4");
     }
     if (c.brand == q.brand) {
         score = score + 3;
+        addReason(reasons, "brand +3");
     }
 
     long long priceDiff = llabs(c.price - q.price);
     if (priceDiff * 100 < 20 * q.price) {
         score = score + 2;
+        addReason(reasons, "close price +2");
     }
 
     int ratingDiff = abs(c.ratingTenths - q.ratingTenths);
     if (ratingDiff < 3) {
         score = score + 1;
+        addReason(reasons, "close rating +1");
     }
 
     return score;
@@ -335,8 +349,8 @@ int main(int argc, char* argv[]) {
     }
     cout << "Loaded " << inventory.size() << " stock rows" << endl;   // temporary, to check T04
 
-    // Tam thoi (M2) de kiem tra T06: in diem Sim cua moi san pham
-    // so voi san pham truy van. T09/T10 se thay bang bang xep hang.
+    // Temporary test for T06: print the Sim and reasons of every other product
+    // compared with the query product. T09/T10 will replace this with the ranking table.
     if (argc >= 3) {
         sortProductsById(products);                                      // T05
         int qi = findProduct(products, argv[2], 0, (int)products.size() - 1);   // T05
@@ -347,8 +361,10 @@ int main(int argc, char* argv[]) {
         cout << "Similarity to " << argv[2] << ":" << endl;
         for (int i = 0; i < (int)products.size(); i++) {
             if (i != qi) {
-                cout << "  " << products[i].id << " sim="
-                     << similarity(products[qi], products[i]) << endl;
+                string reasons;
+                int sim = similarity(products[qi], products[i], reasons);
+                cout << "  " << products[i].id << " sim=" << sim
+                     << " reasons: " << reasons << endl;
             }
         }
     }
