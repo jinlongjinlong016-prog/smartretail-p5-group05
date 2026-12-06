@@ -457,8 +457,108 @@ void bestSubstituteByStore(const vector<Product>& products, const vector<StockIt
     }
 }
 
+// ============================================================
+// T10 - Print the report                  (Assignee: Quang Linh)
+// ============================================================
+
+// Price with a comma every 3 digits, e.g. 3590000 -> "3,590,000".
+string formatPrice(long long price) {
+    string digits = to_string(price);
+    string result = "";
+    int count = 0;
+    for (int i = (int)digits.length() - 1; i >= 0; i--) {
+        if (count == 3) {
+            result = "," + result;
+            count = 0;
+        }
+        result = digits[i] + result;
+        count = count + 1;
+    }
+    return result;
+}
+
+// Stock text in the Top-K (same limits as T07): 0, 1..2, 3 or more.
+string stockLabel(int stock) {
+    string label;
+    if (stock == 0) {
+        label = "OUT OF STOCK - pre-order";
+    } else if (stock <= 2) {
+        label = "only " + to_string(stock) + " left";
+    } else {
+        label = to_string(stock) + " in stock";
+    }
+    return label;
+}
+
+// TOP K SIMILAR PRODUCTS: points, stock text, reasons and, when out of stock,
+// the other stores that still have the product.
+void printTopK(const vector<Match>& matches, int k, string storeId,
+               const vector<StockItem>& inventory) {
+    int shown = k;
+    if ((int)matches.size() < k) {
+        shown = matches.size();                 // fewer products than K: no reading past the end
+    }
+    cout << "TOP " << k << " SIMILAR PRODUCTS" << endl;
+    for (int i = 0; i < shown; i++) {
+        Match m = matches[i];
+        string label = stockLabel(m.stock);
+        cout << i + 1 << ". " << left << setw(28) << (m.p.id + " " + m.p.name)
+             << right << setw(2) << m.finalScore << " pts  " << label << endl;
+        cout << "   reasons: " << m.reasons << endl;
+        if (m.stock == 0) {
+            string others = availableElsewhere(inventory, m.p.id, storeId);   // T07
+            if (others == "") {
+                others = "no other store";
+            }
+            cout << "   in stock at: " << others << endl;
+        }
+    }
+}
+
+// The whole report (brief section 6): query line, full table, Top-K, out-of-stock note,
+// BEST SUBSTITUTE BY STORE (T11) and, with a max price, the Excluded line at the end.
+void printReport(const vector<Product>& products, const vector<StockItem>& inventory,
+                 const Product& q, const vector<Match>& matches, int excluded,
+                 string storeId, int k, long long maxPrice, string brand) {
+    string priceText = formatPrice(q.price);
+    cout << "QUERY: " << q.id << " " << q.name << "  (" << q.category << ", " << q.brand
+         << ", " << priceText << ", " << q.ratingTenths / 10 << "."
+         << q.ratingTenths % 10 << ")  @" << storeId << endl;
+    cout << string(31, '-') << endl;
+    cout << left << setw(28) << "" << right << setw(5) << "Sim" << setw(7) << "Stock"
+         << setw(5) << "Adj" << setw(7) << "Final" << endl;
+    int best = -1;                              // position of the most similar product
+    for (int i = 0; i < (int)matches.size(); i++) {
+        Match m = matches[i];
+        string adjText = to_string(m.adj);
+        if (m.adj > 0) {
+            adjText = "+" + adjText;
+        }
+        cout << left << setw(28) << (m.p.id + " " + m.p.name) << right << setw(5) << m.sim
+             << setw(7) << m.stock << setw(5) << adjText << setw(7) << m.finalScore;
+        if (m.stock == 0) {
+            cout << "    << OUT OF STOCK";
+        }
+        cout << endl;
+        if (best == -1 || m.sim > matches[best].sim) {
+            best = i;
+        }
+    }
+    printTopK(matches, k, storeId, inventory);
+    if (best > 0 && matches[best].stock == 0) {
+        cout << "Note: " << matches[best].p.id << " is the most similar (" << matches[best].sim
+             << "/10) but drops to rank " << best + 1 << " because it is out of stock." << endl;
+    }
+    bestSubstituteByStore(products, inventory, q, storeId, maxPrice, brand);   // T11
+    if (maxPrice != -1) {
+        string limitText = formatPrice(maxPrice);
+        cout << "Excluded (above max price " << limitText << "): "
+             << excluded << " products" << endl;
+    }
+}
+
 int main(int argc, char* argv[]) {
-    if (argc < 2) {
+    if (argc < 3) {
         cout << "Usage: p5 <data_folder> <product_id> [store_id] [K] [max_price]"
              << " [--brand <brand>] [--export <file.csv>]" << endl;
         return 1;
@@ -468,51 +568,29 @@ int main(int argc, char* argv[]) {
     if (!loadProducts(argv[1], products)) {
         return 1;
     }
-    cout << "Loaded " << products.size() << " products" << endl;   // tam thoi, de kiem tra T03
-
     vector<StockItem> inventory;
     if (!loadInventory(argv[1], inventory)) {
         return 1;
     }
-    cout << "Loaded " << inventory.size() << " stock rows" << endl;   // temporary, to check T04
 
-    // Temporary test for T06: print the Sim and reasons of every other product
-    // compared with the query product. T09/T10 will replace this with the ranking table.
-    if (argc >= 3) {
-        sortProductsById(products);                                      // T05
-        int qi = findProduct(products, argv[2], 0, (int)products.size() - 1);   // T05
-        if (qi == -1) {
-            cout << "Product " << argv[2] << " not found" << endl;
-            return 0;
-        }
-        cout << "Similarity to " << argv[2] << ":" << endl;
-        for (int i = 0; i < (int)products.size(); i++) {
-            if (i != qi) {
-                string reasons;
-                int sim = similarity(products[qi], products[i], reasons);
-                cout << "  " << products[i].id << " sim=" << sim
-                     << " reasons: " << reasons << endl;
-            }
-        }
+    sortProductsById(products);                                      // T05
+    int qi = findProduct(products, argv[2], 0, (int)products.size() - 1);   // T05
+    if (qi == -1) {
+        cout << "Product " << argv[2] << " not found" << endl;
+        return 0;
     }
-    // Temporary test for T07: stock, adjustment and other stores with stock.
-    // T09/T10 will replace this with the ranking table.
-    if (argc >= 3) {
-        string storeId = "S001";
-        if (argc >= 4) {
-            storeId = argv[3];
-        }
-        cout << "Availability at " << storeId << ":" << endl;
-        for (int i = 0; i < (int)products.size(); i++) {
-            int stock = stockOf(inventory, storeId, products[i].id);
-            string others = availableElsewhere(inventory, products[i].id, storeId);
-            if (others == "") {
-                others = "-";
-            }
-            cout << "  " << products[i].id << " stock=" << stock
-                 << " adj=" << availabilityAdjustment(stock)
-                 << " elsewhere=" << others << endl;
-        }
+
+    // Store, K, max_price and --brand: defaults for now, T08 (parseArgs) reads them.
+    string storeId = "S001";
+    if (argc >= 4) {
+        storeId = argv[3];
     }
+    int k = 3;
+    long long maxPrice = -1;
+    string brand = "";
+
+    vector<Match> matches;
+    int excluded = rankMatches(products, inventory, products[qi], storeId, maxPrice, brand, matches);   // T09
+    printReport(products, inventory, products[qi], matches, excluded, storeId, k, maxPrice, brand);   // T10
     return 0;
 }
