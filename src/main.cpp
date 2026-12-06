@@ -215,56 +215,79 @@ int stockOf(const vector<StockItem>& items, string storeId, string productId) {
 }
 
 // ============================================================
-// T06 - Diem tuong tu (ham loi)          (Assignee: To Chau)
+// T05 - Find a product (recursive)     (Assignee: Quang Linh)
 // ============================================================
 
-// Noi them mot ly do vao reasons, ngan cach bang ", ".
-void addReason(string& reasons, string text) {
-    if (reasons != "") {
-        reasons = reasons + ", ";
+// Insertion sort: put products in ascending order of id ("P001" < "P002" < ...).
+// Binary search in findProduct() only works on an array sorted this way.
+void sortProductsById(vector<Product>& products) {
+    for (int i = 1; i < (int)products.size(); i++) {
+        Product key = products[i];
+        int j = i - 1;
+        while (j >= 0 && products[j].id > key.id) {
+            products[j + 1] = products[j];      // shift the bigger id one place right
+            j = j - 1;
+        }
+        products[j + 1] = key;
     }
-    reasons = reasons + text;
 }
+
+// Recursive binary search for id in products[low..high] (products sorted by id).
+// Returns the index of the product, or -1 if id is not in the range.
+int findProduct(const vector<Product>& products, string id, int low, int high) {
+    int result;
+    if (low > high) {
+        result = -1;                    // base case: empty range, id is not here
+    } else {
+        int mid = (low + high) / 2;
+        if (products[mid].id == id) {
+            result = mid;               // base case: found
+        } else if (id < products[mid].id) {
+            result = findProduct(products, id, low, mid - 1);     // search the left half
+        } else {
+            result = findProduct(products, id, mid + 1, high);    // search the right half
+        }
+    }
+    return result;
+}
+
+// ============================================================
+// T06 - Diem tuong tu (ham loi)          (Assignee: To Chau)
+// ============================================================
 
 // Diem tuong tu cua san pham c so voi san pham truy van q (0..10):
 //   cung category +4, cung brand +3,
 //   chenh gia < 20% gia cua q +2 (nhan cheo, khong chia),
 //   chenh rating < 0.3 +1 (rating luu dang phan muoi nen so voi 3).
-// Moi tieu chi duoc diem thi ghi ly do vao reasons (vi du "category +4, brand +3").
-int similarity(const Product& q, const Product& c, string& reasons) {
+int similarity(Product q, Product c) {
     int score = 0;
-    reasons = "";
 
     if (c.category == q.category) {
         score = score + 4;
-        addReason(reasons, "category +4");
     }
     if (c.brand == q.brand) {
         score = score + 3;
-        addReason(reasons, "brand +3");
     }
 
     long long priceDiff = llabs(c.price - q.price);
     if (priceDiff * 100 < 20 * q.price) {
         score = score + 2;
-        addReason(reasons, "close price +2");
     }
 
     int ratingDiff = abs(c.ratingTenths - q.ratingTenths);
     if (ratingDiff < 3) {
         score = score + 1;
-        addReason(reasons, "close rating +1");
     }
 
     return score;
 }
 
 // ============================================================
-// T07 - Dieu chinh ton kho                (Assignee: To Chau)
+// T07 - Stock adjustment                  (Assignee: To Chau)
 // ============================================================
 
-// Diem dieu chinh theo ton kho tai cua hang dang xet:
-//   stock = 0 -> -5 (het hang, van hien thi), stock 1..2 -> 0, stock >= 3 -> +1.
+// Score adjustment from the stock in the current store:
+//   stock 0 -> -5 (out of stock, still shown), stock 1..2 -> 0, stock >= 3 -> +1.
 int availabilityAdjustment(int stock) {
     int adj;
     if (stock == 0) {
@@ -277,8 +300,8 @@ int availabilityAdjustment(int stock) {
     return adj;
 }
 
-// Cac cua hang KHAC storeId con hang (stock > 0) cua productId,
-// theo thu tu trong inventory.csv, ngan cach bang ", ". Khong co -> "".
+// Other stores (not storeId) that still have productId (stock > 0),
+// in inventory.csv order, joined with ", ". No other store -> "".
 string availableElsewhere(const vector<StockItem>& items, string productId, string storeId) {
     string result = "";
     for (int i = 0; i < (int)items.size(); i++) {
@@ -304,7 +327,7 @@ struct Match {
     int stock;          // ton kho tai cua hang dang xet (khong co dong -> 0)
     int adj;            // dieu chinh ton kho -5 / 0 / +1 (T07)
     int finalScore;     // sim + adj
-    string reasons;     // vi du "category +4, brand +3" (do similarity() ghi vao)
+    string reasons;     // vi du "category +4, brand +3"
 };
 
 // true neu a phai dung truoc b:
@@ -336,6 +359,34 @@ void sortMatches(vector<Match>& matches) {
     }
 }
 
+// Noi them mot ly do vao reasons, cach nhau bang ", ".
+void addReason(string& reasons, string text) {
+    if (reasons != "") {
+        reasons = reasons + ", ";
+    }
+    reasons = reasons + text;
+}
+
+// Ly do cham diem cua c so voi q, theo dung 4 tieu chi cua similarity() (T06):
+// "category +4, brand +3, close price +2, close rating +1" (chi ghi tieu chi dat).
+// Giu cung dieu kien voi similarity(): gia nhan cheo, rating so voi 3 phan muoi.
+string buildReasons(const Product& q, const Product& c) {
+    string reasons = "";
+    if (c.category == q.category) {
+        addReason(reasons, "category +4");
+    }
+    if (c.brand == q.brand) {
+        addReason(reasons, "brand +3");
+    }
+    if (llabs(c.price - q.price) * 100 < 20 * q.price) {
+        addReason(reasons, "close price +2");
+    }
+    if (abs(c.ratingTenths - q.ratingTenths) < 3) {
+        addReason(reasons, "close rating +1");
+    }
+    return reasons;
+}
+
 // Cham diem va xep hang moi san pham khac q tai cua hang storeId.
 // maxPrice = -1: khong gioi han gia. brand = "": khong loc brand.
 // Ket qua dua vao matches (da sap xep). Tra ve so san pham bi loai vi dat hon maxPrice.
@@ -358,7 +409,8 @@ int rankMatches(const vector<Product>& products, const vector<StockItem>& invent
         }
         Match m;
         m.p = c;
-        m.sim = similarity(q, c, m.reasons);            // T06: tra diem, ghi ly do vao m.reasons
+        m.reasons = buildReasons(q, c);                 // ly do de in o Top-K (T10)
+        m.sim = similarity(q, c);                       // T06
         m.stock = stockOf(inventory, storeId, c.id);    // T04: khong co dong -> 0
         m.adj = availabilityAdjustment(m.stock);        // T07
         m.finalScore = m.sim + m.adj;
@@ -390,7 +442,8 @@ int main(int argc, char* argv[]) {
     // Tam thoi (M2) de kiem tra T06: in diem Sim cua moi san pham
     // so voi san pham truy van. T09/T10 se thay bang bang xep hang.
     if (argc >= 3) {
-        int qi = indexOfId(products, argv[2]);
+        sortProductsById(products);                                      // T05
+        int qi = findProduct(products, argv[2], 0, (int)products.size() - 1);   // T05
         if (qi == -1) {
             cout << "Product " << argv[2] << " not found" << endl;
             return 0;
@@ -398,16 +451,13 @@ int main(int argc, char* argv[]) {
         cout << "Similarity to " << argv[2] << ":" << endl;
         for (int i = 0; i < (int)products.size(); i++) {
             if (i != qi) {
-                string reasons;
-                int sim = similarity(products[qi], products[i], reasons);
-                cout << "  " << products[i].id << " sim=" << sim
-                     << " reasons: " << reasons << endl;
+                cout << "  " << products[i].id << " sim="
+                     << similarity(products[qi], products[i]) << endl;
             }
         }
     }
-
-    // Tam thoi de kiem tra T07: ton kho, diem dieu chinh va cua hang khac con hang.
-    // T09/T10 se thay bang bang xep hang.
+    // Temporary test for T07: stock, adjustment and other stores with stock.
+    // T09/T10 will replace this with the ranking table.
     if (argc >= 3) {
         string storeId = "S001";
         if (argc >= 4) {
