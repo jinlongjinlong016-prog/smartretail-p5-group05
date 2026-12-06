@@ -4,6 +4,7 @@
 
 #include <cstdlib>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -282,6 +283,195 @@ int similarity(Product q, Product c) {
     return score;
 }
 
+// ============================================================
+// T07 - Stock adjustment                  (Assignee: To Chau)
+// ============================================================
+
+// Score adjustment from the stock in the current store:
+//   stock 0 -> -5 (out of stock, still shown), stock 1..2 -> 0, stock >= 3 -> +1.
+int availabilityAdjustment(int stock) {
+    int adj;
+    if (stock == 0) {
+        adj = -5;
+    } else if (stock <= 2) {
+        adj = 0;
+    } else {
+        adj = 1;
+    }
+    return adj;
+}
+
+// Other stores (not storeId) that still have productId (stock > 0),
+// in inventory.csv order, joined with ", ". No other store -> "".
+string availableElsewhere(const vector<StockItem>& items, string productId, string storeId) {
+    string result = "";
+    for (int i = 0; i < (int)items.size(); i++) {
+        if (items[i].productId == productId && items[i].storeId != storeId
+            && items[i].stock > 0) {
+            if (result != "") {
+                result = result + ", ";
+            }
+            result = result + items[i].storeId;
+        }
+    }
+    return result;
+}
+
+// ============================================================
+// T09 - Xep hang                        (Assignee: Jin Long)
+// ============================================================
+
+// Ket qua cham diem cua mot san pham so voi san pham truy van.
+struct Match {
+    Product p;
+    int sim;            // diem tuong tu 0-10 (T06)
+    int stock;          // ton kho tai cua hang dang xet (khong co dong -> 0)
+    int adj;            // dieu chinh ton kho -5 / 0 / +1 (T07)
+    int finalScore;     // sim + adj
+    string reasons;     // vi du "category +4, brand +3"
+};
+
+// true neu a phai dung truoc b:
+// Final giam dan -> Sim giam dan -> rating giam dan -> product_id tang dan.
+bool comesBefore(const Match& a, const Match& b) {
+    if (a.finalScore != b.finalScore) {
+        return a.finalScore > b.finalScore;
+    }
+    if (a.sim != b.sim) {
+        return a.sim > b.sim;
+    }
+    if (a.p.ratingTenths != b.p.ratingTenths) {
+        return a.p.ratingTenths > b.p.ratingTenths;
+    }
+    return a.p.id < b.p.id;
+}
+
+// Bubble sort tu viet (de bai cam std::sort). Sau moi luot, phan tu "cuoi bang" noi ve cuoi.
+void sortMatches(vector<Match>& matches) {
+    int n = matches.size();
+    for (int pass = 0; pass < n - 1; pass++) {
+        for (int j = 0; j < n - 1 - pass; j++) {
+            if (comesBefore(matches[j + 1], matches[j])) {
+                Match tmp = matches[j];
+                matches[j] = matches[j + 1];
+                matches[j + 1] = tmp;
+            }
+        }
+    }
+}
+
+// Noi them mot ly do vao reasons, cach nhau bang ", ".
+void addReason(string& reasons, string text) {
+    if (reasons != "") {
+        reasons = reasons + ", ";
+    }
+    reasons = reasons + text;
+}
+
+// Ly do cham diem cua c so voi q, theo dung 4 tieu chi cua similarity() (T06):
+// "category +4, brand +3, close price +2, close rating +1" (chi ghi tieu chi dat).
+// Giu cung dieu kien voi similarity(): gia nhan cheo, rating so voi 3 phan muoi.
+string buildReasons(const Product& q, const Product& c) {
+    string reasons = "";
+    if (c.category == q.category) {
+        addReason(reasons, "category +4");
+    }
+    if (c.brand == q.brand) {
+        addReason(reasons, "brand +3");
+    }
+    if (llabs(c.price - q.price) * 100 < 20 * q.price) {
+        addReason(reasons, "close price +2");
+    }
+    if (abs(c.ratingTenths - q.ratingTenths) < 3) {
+        addReason(reasons, "close rating +1");
+    }
+    return reasons;
+}
+
+// Cham diem va xep hang moi san pham khac q tai cua hang storeId.
+// maxPrice = -1: khong gioi han gia. brand = "": khong loc brand.
+// Ket qua dua vao matches (da sap xep). Tra ve so san pham bi loai vi dat hon maxPrice.
+int rankMatches(const vector<Product>& products, const vector<StockItem>& inventory,
+                const Product& q, string storeId, long long maxPrice, string brand,
+                vector<Match>& matches) {
+    matches.clear();
+    int excluded = 0;
+    for (int i = 0; i < (int)products.size(); i++) {
+        const Product& c = products[i];
+        if (c.id == q.id) {
+            continue;                                   // khong so voi chinh no
+        }
+        if (maxPrice != -1 && c.price > maxPrice) {
+            excluded = excluded + 1;                    // gia dung bang maxPrice van giu
+            continue;
+        }
+        if (brand != "" && c.brand != brand) {
+            continue;
+        }
+        Match m;
+        m.p = c;
+        m.reasons = buildReasons(q, c);                 // ly do de in o Top-K (T10)
+        m.sim = similarity(q, c);                       // T06
+        m.stock = stockOf(inventory, storeId, c.id);    // T04: khong co dong -> 0
+        m.adj = availabilityAdjustment(m.stock);        // T07
+        m.finalScore = m.sim + m.adj;
+        matches.push_back(m);
+    }
+    sortMatches(matches);
+    return excluded;
+}
+
+// ============================================================
+// T11 - Best substitute by store         (Assignee: Jin Long)
+// ============================================================
+
+// Danh sach cac cua hang trong inventory, moi cua hang mot lan,
+// theo thu tu xuat hien dau tien trong inventory.csv.
+vector<string> listStores(const vector<StockItem>& inventory) {
+    vector<string> stores;
+    for (int i = 0; i < (int)inventory.size(); i++) {
+        bool seen = false;
+        for (int j = 0; j < (int)stores.size(); j++) {
+            if (stores[j] == inventory[i].storeId) {
+                seen = true;
+            }
+        }
+        if (!seen) {
+            stores.push_back(inventory[i].storeId);
+        }
+    }
+    return stores;
+}
+
+// In bang BEST SUBSTITUTE BY STORE: voi moi cua hang, xep hang lai bang rankMatches()
+// theo ton kho cua chinh cua hang do (cung maxPrice va brand), in san pham dung dau.
+// Danh dau cua hang dang xem (currentStore).
+void bestSubstituteByStore(const vector<Product>& products, const vector<StockItem>& inventory,
+                           const Product& q, string currentStore, long long maxPrice, string brand) {
+    cout << "BEST SUBSTITUTE BY STORE" << endl;
+    vector<string> stores = listStores(inventory);
+    if (stores.size() == 0) {
+        cout << "  (no store in inventory.csv)" << endl;
+        return;
+    }
+    for (int s = 0; s < (int)stores.size(); s++) {
+        vector<Match> matches;
+        rankMatches(products, inventory, q, stores[s], maxPrice, brand, matches);
+        cout << stores[s] << "   ";
+        if (matches.size() == 0) {
+            cout << "(no substitute)";
+        } else {
+            Match top = matches[0];
+            cout << left << setw(32) << (top.p.id + " " + top.p.name)
+                 << right << setw(2) << top.finalScore << " pts     stock " << top.stock;
+        }
+        if (stores[s] == currentStore) {
+            cout << "   <- current store";
+        }
+        cout << endl;
+    }
+}
+
 int main(int argc, char* argv[]) {
     if (argc < 2) {
         cout << "Usage: p5 <data_folder> <product_id> [store_id] [K] [max_price]"
@@ -316,6 +506,25 @@ int main(int argc, char* argv[]) {
                 cout << "  " << products[i].id << " sim="
                      << similarity(products[qi], products[i]) << endl;
             }
+        }
+    }
+    // Temporary test for T07: stock, adjustment and other stores with stock.
+    // T09/T10 will replace this with the ranking table.
+    if (argc >= 3) {
+        string storeId = "S001";
+        if (argc >= 4) {
+            storeId = argv[3];
+        }
+        cout << "Availability at " << storeId << ":" << endl;
+        for (int i = 0; i < (int)products.size(); i++) {
+            int stock = stockOf(inventory, storeId, products[i].id);
+            string others = availableElsewhere(inventory, products[i].id, storeId);
+            if (others == "") {
+                others = "-";
+            }
+            cout << "  " << products[i].id << " stock=" << stock
+                 << " adj=" << availabilityAdjustment(stock)
+                 << " elsewhere=" << others << endl;
         }
     }
     return 0;
