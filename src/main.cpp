@@ -332,6 +332,94 @@ string availableElsewhere(const vector<StockItem>& items, string productId, stri
 }
 
 // ============================================================
+// T08 - Read command-line arguments    (Assignee: Quang Linh)
+// ============================================================
+
+// Everything the user typed on the command line, after checking.
+struct Args {
+    string dataDir;         // data_folder, e.g. data/sample
+    string productId;       // query product, e.g. P001
+    string storeId;         // default "S001"
+    int k;                  // how many products in the Top-K, default 3
+    long long maxPrice;     // -1 = no price limit
+    string brand;           // "" = any brand (--brand not given)
+    string exportFile;      // "" = no export (--export not given)
+};
+
+// Split argv into options and positional arguments.
+// --brand <brand> and --export <file.csv> are saved into args; every other word goes into pos.
+// An option without a value -> print an error to cerr and return false.
+bool readOptions(int argc, char* argv[], Args& args, vector<string>& pos) {
+    int i = 1;
+    while (i < argc) {
+        string word = argv[i];
+        if (word == "--brand" || word == "--export") {
+            if (i + 1 >= argc) {
+                cerr << "Error: " << word << " needs a value" << endl;
+                return false;
+            }
+            if (word == "--brand") {
+                args.brand = argv[i + 1];
+            } else {
+                args.exportFile = argv[i + 1];
+            }
+            i = i + 2;                  // skip the option and its value
+        } else {
+            pos.push_back(word);
+            i = i + 1;
+        }
+    }
+    return true;
+}
+
+// Fill args from the command line:
+//   p5 <data_folder> <product_id> [store_id] [K] [max_price] [--brand <brand>] [--export <file.csv>]
+// Missing optional values keep their defaults. Bad value -> print the reason to cerr, return false.
+bool parseArgs(int argc, char* argv[], Args& args) {
+    args.storeId = "S001";
+    args.k = 3;
+    args.maxPrice = -1;
+    args.brand = "";
+    args.exportFile = "";
+
+    vector<string> pos;
+    bool ok = readOptions(argc, argv, args, pos);
+    if (!ok) {
+        return false;       // readOptions already printed the error
+    }
+    if (pos.size() < 2 || pos.size() > 5) {
+        cerr << "Usage: p5 <data_folder> <product_id> [store_id] [K] [max_price]"
+             << " [--brand <brand>] [--export <file.csv>]" << endl;
+        return false;
+    }
+    args.dataDir = pos[0];
+    args.productId = pos[1];
+    if (pos.size() >= 3) {
+        args.storeId = pos[2];
+    }
+    if (pos.size() >= 4) {
+        // At most 9 digits so stoi cannot overflow int (same rule as T04).
+        if (!isDigits(pos[3]) || pos[3].length() > 9) {
+            cerr << "Error: K must be a positive integer: " << pos[3] << endl;
+            return false;
+        }
+        args.k = stoi(pos[3]);
+        if (args.k < 1) {
+            cerr << "Error: K must be a positive integer: " << pos[3] << endl;
+            return false;
+        }
+    }
+    if (pos.size() == 5) {
+        if (!isDigits(pos[4])) {        // negative, text or empty -> rejected
+            cerr << "Error: max_price must be a whole number of VND: " << pos[4] << endl;
+            return false;
+        }
+        args.maxPrice = stoll(pos[4]);
+    }
+    return true;
+}
+
+// ============================================================
 // T09 - Xep hang                        (Assignee: Jin Long)
 // ============================================================
 
@@ -558,39 +646,31 @@ void printReport(const vector<Product>& products, const vector<StockItem>& inven
 }
 
 int main(int argc, char* argv[]) {
-    if (argc < 3) {
-        cout << "Usage: p5 <data_folder> <product_id> [store_id] [K] [max_price]"
-             << " [--brand <brand>] [--export <file.csv>]" << endl;
+    Args args;                                                       // T08
+    if (!parseArgs(argc, argv, args)) {                              // T08
         return 1;
     }
 
     vector<Product> products;
-    if (!loadProducts(argv[1], products)) {
+    if (!loadProducts(args.dataDir, products)) {
         return 1;
     }
     vector<StockItem> inventory;
-    if (!loadInventory(argv[1], inventory)) {
+    if (!loadInventory(args.dataDir, inventory)) {
         return 1;
     }
 
     sortProductsById(products);                                      // T05
-    int qi = findProduct(products, argv[2], 0, (int)products.size() - 1);   // T05
+    int qi = findProduct(products, args.productId, 0, (int)products.size() - 1);   // T05
     if (qi == -1) {
-        cout << "Product " << argv[2] << " not found" << endl;
+        cout << "Product " << args.productId << " not found" << endl;
         return 0;
     }
 
-    // Store, K, max_price and --brand: defaults for now, T08 (parseArgs) reads them.
-    string storeId = "S001";
-    if (argc >= 4) {
-        storeId = argv[3];
-    }
-    int k = 3;
-    long long maxPrice = -1;
-    string brand = "";
-
     vector<Match> matches;
-    int excluded = rankMatches(products, inventory, products[qi], storeId, maxPrice, brand, matches);   // T09
-    printReport(products, inventory, products[qi], matches, excluded, storeId, k, maxPrice, brand);   // T10
+    int excluded = rankMatches(products, inventory, products[qi], args.storeId,
+                               args.maxPrice, args.brand, matches);                  // T09
+    printReport(products, inventory, products[qi], matches, excluded,
+                args.storeId, args.k, args.maxPrice, args.brand);                    // T10
     return 0;
 }
