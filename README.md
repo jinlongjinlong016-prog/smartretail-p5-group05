@@ -68,7 +68,7 @@ bin/p5 data/full P001 S001 3 --brand Nike
 | T10 | In báo cáo | `printReport()`, `printTopK()`, `stockLabel()`, `formatPrice()` | Quang Linh | Jin Long | yes | #15 |
 | T11 | Best substitute by store | `listStores()`, `bestSubstituteByStore()` | Jin Long | Tố Châu | yes | #13 |
 | T12 | Extension: --export | `exportTopK()` | Jin Long | Quang Linh | yes | |
-| T13 | Test case | `tests/test_cases.md`, `tests/data/` | Tố Châu | Quang Linh | not needed | #17 |
+| T13 | Test case | `tests/test_cases.md`, `tests/data/` | Tố Châu | Quang Linh | not needed | #17, #19|
 | T14 | Architecture | `docs/architecture.md` | Quang Linh | Jin Long | not needed | #4 |
 | T15 | Slides | `docs/slides.pdf` | Jin Long | Tố Châu | not needed | |
 
