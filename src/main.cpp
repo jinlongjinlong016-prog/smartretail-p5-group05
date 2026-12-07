@@ -649,6 +649,35 @@ void printReport(const vector<Product>& products, const vector<StockItem>& inven
     }
 }
 
+// ============================================================
+// T12 - Extension: --export               (Assignee: Jin Long)
+// ============================================================
+
+// Write the Top-K to a CSV file (brief section 7, extension):
+//   header rank,store_id,product_id,sim,stock,final, then one line per product.
+// Fewer products than K -> write only the ones there are.
+// The file cannot be opened -> print an error to cerr and return false.
+bool exportTopK(const vector<Match>& matches, int k, string storeId, string fileName) {
+    ofstream file(fileName);
+    if (!file.is_open()) {
+        cerr << "Error: cannot open export file " << fileName << endl;
+        return false;
+    }
+    int shown = k;
+    if ((int)matches.size() < k) {
+        shown = matches.size();                 // no reading past the end of matches
+    }
+    file << "rank,store_id,product_id,sim,stock,final" << endl;
+    for (int i = 0; i < shown; i++) {
+        Match m = matches[i];
+        file << i + 1 << "," << storeId << "," << m.p.id << "," << m.sim << ","
+             << m.stock << "," << m.finalScore << endl;
+    }
+    file.close();
+    cout << "Exported top " << shown << " to " << fileName << endl;
+    return true;
+}
+
 int main(int argc, char* argv[]) {
     Args args;                                                       // T08
     if (!parseArgs(argc, argv, args)) {                              // T08
@@ -676,5 +705,10 @@ int main(int argc, char* argv[]) {
                                args.maxPrice, args.brand, matches);                  // T09
     printReport(products, inventory, products[qi], matches, excluded,
                 args.storeId, args.k, args.maxPrice, args.brand);                    // T10
+    if (args.exportFile != "") {                                                     // T12
+        if (!exportTopK(matches, args.k, args.storeId, args.exportFile)) {
+            return 1;
+        }
+    }
     return 0;
 }
