@@ -2,7 +2,7 @@
 
 Build: `g++ -std=c++17 -Wall -Wextra src/main.cpp -o bin/p5`
 
-TC01–TC07 follow the 7 types in section 4.1 of the submission guide. Every case of section 7 of the P5 brief also has a test; the table below shows where each one is. TC08–TC10 are the team's own extra tests for the brief cases that do not fit TC01–TC07.
+TC01–TC07 follow the 7 types in section 4.1 of the submission guide. Every case of section 7 of the P5 brief also has a test; the table below shows where each one is. TC08–TC10 are the team's own extra tests for the brief cases that do not fit TC01–TC07. TC11 tests the `--export` option (T12).
 
 | Brief section 7 | Test here |
 |---|---|
@@ -13,10 +13,11 @@ TC01–TC07 follow the 7 types in section 4.1 of the submission guide. Every cas
 | TC05 Empty data | TC05 |
 | TC06 Out of stock here but in another store; no stock line | TC09 |
 | TC07 Max price: price exactly at the limit is kept; invalid max price or K | TC02 (boundary) and TC10 |
+| (Not in section 7) `--export` option: write the Top-K to a CSV file | TC11 |
 
-The Actual and Pass/Fail columns come from the last run before the final tag: `main` at commit `6b35ce4`, built with `g++ -std=c++17 -Wall -Wextra` (no warnings), run on 2026-12-08. Actual shows the lines that matter for each test; the full output of every command was saved during the run.
+The Actual and Pass/Fail columns come from the last run before the final tag: commit `03ca008` (branch `feature/t13-fix-actual`, which has the latest `main` with T12 from PR #18), built with `g++ -std=c++17 -Wall -Wextra` (no warnings), run on 2026-12-08. Actual shows the lines that matter for each test; the full output of every command was saved during the run.
 
-**Result: 10 Pass, 0 Fail.**
+**Result: 11 Pass, 0 Fail.**
 
 Test data made for this table (copies of the lecturer's data, the original `data/` is not changed):
 - `tests/data/tc06_price0/`: `data/sample` with the price of P001 set to 0.
@@ -34,3 +35,4 @@ Test data made for this table (copies of the lecturer's data, the original `data
 | TC08 | Tie-break (brief TC03): P039 has the same rating as P001 | `bin/p5 data/full P001` | Same Final → Sim (high first) → rating (high first) → product_id (A to Z): P009 comes before P039 (both rating 4.7, so product_id decides), then P010, P013, P040, P005 | Final 8 / Sim 7 group in this order: P009, P039, P010, P013, P040, P005 | Pass |
 | TC09 | Out of stock here but in another store; no stock line (brief TC06) | `bin/p5 data/full P001 S001 15`; `bin/p5 tests/data/tc09_nostock P001 S001 15` (copy of data/full without the inventory line `S001,P005`) | full: P003 has stock 0 at S001, Adj −5, is still shown, and prints `in stock at: S002, S003`. tc09_nostock: P005 has no stock line at S001, so it is treated as stock 0: Adj −5, marked out of stock. (`in stock at` is printed only for out-of-stock products inside the Top-K, brief section 4) | full S001 15: `15. P003 Nike Vomero 18 5 pts OUT OF STOCK - pre-order`, `in stock at: S002, S003`. tc09_nostock: `P005 Nike Revolution 7 7 0 -5 2 << OUT OF STOCK` (rank 28, outside the Top-15) | Pass |
 | TC10 | Invalid parameters (brief TC07): max price `abc`, invalid K | `bin/p5 data/full P001 S001 3 abc`; `bin/p5 data/full P001 S001 0` | Clear error message for a max price / K that is not a positive integer; no crash, no report | `Error: max_price must be a positive integer: abc` (exit 1); `Error: K must be a positive integer: 0` (exit 1); no report | Pass |
+| TC11 | Export the Top-K to a CSV file with `--export` (T12): normal file, file with max price, folder that does not exist, missing file name | `bin/p5 data/sample P001 S001 3 --export ~/Documents/tc11_sample.csv`; `bin/p5 data/full P001 S002 3 3990000 --export ~/Documents/tc11_full.csv`; `bin/p5 data/sample P001 S001 3 --export ~/Documents/khong-co-thu-muc/out.csv`; `bin/p5 data/sample P001 S001 3 --export` | sample: the report is printed as normal and the file has the header `rank,store_id,product_id,sim,stock,final` and 3 rows: `1,S001,P005,7,12,8`, `2,S001,P002,7,2,7`, `3,S001,P003,10,0,5`. full S002 3990000: the file has `1,S002,P003,10,13,11`, `2,S002,P011,7,3,8`, `3,S002,P039,7,6,8` (same Top-3 as the report). Folder that does not exist: clear error that the file cannot be opened, exit 1, no crash. Missing file name: clear error, exit 1, no report | sample: `Exported top 3 to C:/Users/tchau/Documents/tc11_sample.csv`, exit 0; file: header + `1,S001,P005,7,12,8`, `2,S001,P002,7,2,7`, `3,S001,P003,10,0,5`. full: `Exported top 3 to C:/Users/tchau/Documents/tc11_full.csv`, exit 0; file: header + `1,S002,P003,10,13,11`, `2,S002,P011,7,3,8`, `3,S002,P039,7,6,8`. Folder that does not exist: report printed, then `Error: cannot open export file C:/Users/tchau/Documents/khong-co-thu-muc/out.csv`, exit 1. Missing file name: `Error: --export needs a value`, exit 1, no report | Pass |
