@@ -67,8 +67,8 @@ bin/p5 data/full P001 S001 3 --brand Nike
 | T09 | Xếp hạng | `struct Match`, `comesBefore()`, `sortMatches()` (bubble sort), `rankMatches()` | Jin Long | Tố Châu | yes | #12 |
 | T10 | In báo cáo | `printReport()`, `printTopK()`, `stockLabel()`, `formatPrice()` | Quang Linh | Jin Long | yes | #15 |
 | T11 | Best substitute by store | `listStores()`, `bestSubstituteByStore()` | Jin Long | Tố Châu | yes | #13 |
-| T12 | Extension: --export | `exportTopK()` | Jin Long | Quang Linh | yes | |
-| T13 | Test case | `tests/test_cases.md`, `tests/data/` | Tố Châu | Quang Linh | not needed | #17, #19|
+| T12 | Extension: --export | `exportTopK()` | Jin Long | Quang Linh | yes | #18 |
+| T13 | Test case | `tests/test_cases.md`, `tests/data/` | Tố Châu | Quang Linh | not needed | #17, #19 |
 | T14 | Architecture | `docs/architecture.md` | Quang Linh | Jin Long | not needed | #4 |
 | T15 | Slides | `docs/slides.pdf` | Jin Long | Tố Châu | not needed | |
 
@@ -89,5 +89,6 @@ Quy tắc: mỗi thành viên ≥ 2 task code và ≥ 1 task khác; reviewer kh�
 | Claude (Anthropic) | Wrote listStores() and bestSubstituteByStore(), their flowcharts, pseudocode and test; Jin Long studied each function, ran sample/full/edge and can explain every line | T11 |
 | Claude (Anthropic) | Explained the T10 requirements and suggested the printReport/printTopK/stockLabel/formatPrice code, flowcharts and pseudocode; I compared the output line by line with the sample output in brief section 6 and ran the full and edge data | T10 |
 | Claude (Anthropic) | Explained the T08 requirements and suggested the parseArgs/readOptions code, flowcharts and pseudocode; I ran every command in the expected-results table and checked the defaults and error messages | T08 |
+| Claude (Anthropic) | Wrote exportTopK() and the --export call in main(), the flowchart, pseudocode and test; Jin Long studied the function, ran the export on sample/full and the error cases and can explain every line | T12 |
 
 Nguồn tham khảo: đề P5, hướng dẫn nộp bài và hướng dẫn GitHub của môn học.
