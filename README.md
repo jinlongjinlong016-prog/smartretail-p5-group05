@@ -70,7 +70,7 @@ bin/p5 data/full P001 S001 3 --brand Nike
 | T12 | Extension: --export | `exportTopK()` | Jin Long | Quang Linh | yes | #18 |
 | T13 | Test case | `tests/test_cases.md`, `tests/data/` | Tố Châu | Quang Linh | not needed | #17 |
 | T14 | Architecture | `docs/architecture.md` | Quang Linh | Jin Long | not needed | #4 |
-| T15 | Slides | `docs/slides.pdf` | Jin Long | Tố Châu | not needed | |
+| T15 | Slides | `docs/slides.pdf` | Jin Long | Tố Châu | not needed | #20 |
 
 Quy tắc: mỗi thành viên ≥ 2 task code và ≥ 1 task khác; reviewer khác người làm; tiêu đề PR bắt đầu bằng mã task.
 
